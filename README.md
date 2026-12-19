@@ -21,11 +21,35 @@ We compared logistic regression, K-nearest neighbors, a decision tree and a rand
 
 Accuracy was 94.18%. Predicting no service for every airport would also score 94.18% because 777 of 825 airports had no service. That baseline would miss every airport with service. This is why we also report precision (50%), recall (81.25%), F1 (0.619), ROC-AUC (0.9129) and average precision (0.730).
 
-## Running the project
+## Project files
 
-1. Upload the notebook to [Google Colab](https://colab.research.google.com/). The Python packages are listed in `requirements.txt`. Colab supplies Google Drive integration.
-2. Use a fresh Drive folder at `MyDrive/Airport_ML_Project` for a new collection. Back up existing CSVs first. The initial sample cells write to the same filenames as the full collection.
-3. Follow Part I to collect and clean the records. Check the collection progress before starting Part II. Live records and random sampling can change the results.
-4. If you already have `airports_cleaned.csv`, put it in that Drive folder and start at Part II. The last cells save and reload `airport_service_model.joblib` and check its predictions.
+| File | Contents |
+|---|---|
+| [Airport links](data/airport_links.csv) | 8,350 links collected for scraping |
+| [Raw records](data/airports_raw.csv) | 6,496 airport records |
+| [Cleaned data](data/airports_cleaned.csv) | 5,500 observations used for modeling |
+| [Saved pipeline](models/airport_service_model.joblib) | Fitted preprocessing and logistic regression model |
+| [Python dependencies](requirements.txt) | Packages used by the notebook |
 
-The notebook includes saved outputs. The original CSV files and trained model are separate Drive files and are not bundled here.
+## Run the notebook in Google Colab
+
+Upload the notebook to [Colab](https://colab.research.google.com/). To train on the same data without scraping, copy `data/airports_cleaned.csv` to `MyDrive/Airport_ML_Project/` in Google Drive and run Part II from its Drive setup cells onward. Back up any saved model in that folder before retraining.
+
+To collect fresh data, run Part I with a fresh Drive folder. The initial sample cells can overwrite earlier CSVs. Live records and random sampling can change the results.
+
+## Predict with the saved model
+
+From the repository root, install the dependencies in a fresh Python environment with `python -m pip install -r requirements.txt scikit-learn==1.6.1`. The saved pipeline uses scikit-learn 1.6.1. Only load Joblib files from a trusted source.
+
+```python
+import joblib
+import pandas as pd
+
+model = joblib.load("models/airport_service_model.joblib")
+airports = pd.read_csv("data/airports_cleaned.csv").head(5).copy()
+features = ["latitude", "longitude", "elevation_ft", "country", "facility_type"]
+airports["prediction"] = model.predict(airports[features])
+print(airports[["airport_name", "prediction"]])
+```
+
+A prediction of 1 means scheduled service is predicted. This example demonstrates inference on five existing records. The metrics above come from the held-out test set.
