@@ -11,7 +11,7 @@ Can we tell whether an airport has scheduled airline service from its location, 
 
 > Our logistic regression model identified **39 of 48 airports with scheduled service** in the test set. It also flagged 39 airports without service. That gives us **81.25% recall** and **50% precision**.
 
-[Notebook](Airport_Service_Prediction.ipynb) · [Data collection](#data-collection) · [Model selection](#model-selection) · [Test results](#test-results) · [All 24 charts](images/) · [Repository structure](#repository-structure) · [Run the project](#run-the-project)
+[Notebook](Airport_Service_Prediction.ipynb) · [Data collection](#data-collection) · [Model selection](#model-selection) · [Test results](#test-results) · [All 24 charts](images/) · [Repository structure](#repository-structure) · [How to run](#how-to-run)
 
 ![Geographical distribution of sampled airports by scheduled service](images/airport-map.png)
 
@@ -86,11 +86,32 @@ The sample covers selected directory pages. Its service rate may differ from the
 └── README.md                          # Project overview, results and instructions
 ```
 
-## Run the project
+## How to run
 
-**To review the results**, open the [notebook](Airport_Service_Prediction.ipynb) or [chart gallery](images/). The saved outputs are visible without running any code.
+**Use the saved model locally** to make predictions without scraping or retraining. Download or clone the repository, then run this command from its root folder.
 
-### Train in Colab without Google Drive
+```bash
+python -m pip install -r requirements.txt scikit-learn==1.6.1
+```
+
+Run this Python example from the same folder. Only load Joblib files you trust.
+
+```python
+import joblib
+import pandas as pd
+
+model = joblib.load("models/airport_service_model.joblib")
+airports = pd.read_csv("data/airports_cleaned.csv", nrows=5)
+features = ["latitude", "longitude", "elevation_ft", "country", "facility_type"]
+print(model.predict(airports[features]))
+```
+
+Each prediction is `1` for scheduled service or `0` for no scheduled service.
+
+**To retrain in [Google Colab](https://colab.research.google.com/github/milenaghandilyan/Airport-Scheduled-Service-Prediction/blob/main/Airport_Service_Prediction.ipynb)**, start with Part II using one of the options below. **Run all** starts the scraper in Part I.
+
+<details>
+<summary>Train directly from GitHub without Drive</summary>
 
 1. [Open the notebook in Colab](https://colab.research.google.com/github/milenaghandilyan/Airport-Scheduled-Service-Prediction/blob/main/Airport_Service_Prediction.ipynb) and go to **Part II → 1. Problem Definition**.
 2. Skip the first three code cells in Part II. They mount Drive, list the project folder and load the CSV. Insert a new code cell immediately above the cell that prints **Dataset shape** and run this instead.
@@ -106,9 +127,11 @@ df = pd.read_csv(
 df.head()
 ```
 
-3. Run the **Dataset shape** cell and all cells below it in order. Look for `(5500, 8)`. Using **Run all** would also start the web scraper in Part I.
+3. Run the **Dataset shape** cell and all cells below it in order. Look for `(5500, 8)`.
 
 The new model is saved to `/content/airport_service_model.joblib`. Download it from Colab’s Files panel before the runtime ends if you want to keep it.
+
+</details>
 
 <details>
 <summary>Use the original Google Drive setup</summary>
@@ -121,25 +144,5 @@ Create a folder called `Airport_ML_Project` directly inside **My Drive**. Upload
 <summary>Collect fresh data with Part I</summary>
 
 Use a fresh project folder or back up existing CSVs first. The sample collection cells write to the same filenames as the full collection. Live records and sampling can change the results.
-
-</details>
-
-<details>
-<summary>Predict locally with the saved model</summary>
-
-From the repository root, install the dependencies in a fresh Python environment with `python -m pip install -r requirements.txt scikit-learn==1.6.1`. The saved pipeline uses scikit-learn 1.6.1. Only load Joblib files from a trusted source.
-
-```python
-import joblib
-import pandas as pd
-
-model = joblib.load("models/airport_service_model.joblib")
-airports = pd.read_csv("data/airports_cleaned.csv").head(5).copy()
-features = ["latitude", "longitude", "elevation_ft", "country", "facility_type"]
-airports["prediction"] = model.predict(airports[features])
-print(airports[["airport_name", "prediction"]])
-```
-
-A prediction of 1 means scheduled service is predicted. This example demonstrates inference on five existing records. The metrics above come from the held-out test set.
 
 </details>
