@@ -7,6 +7,8 @@
 
 **Milena Ghandilyan and Arpi Dodoyan** · Algorithms and Programming Systems
 
+Supervisors · **Varazdat Avetisyan** and **Varuzhan Baghdasaryan**
+
 Can we tell whether an airport has scheduled airline service from its location, elevation and facility type? We trained four classifiers on data collected from OurAirports and compared them with a baseline that always predicts no service.
 
 > Our logistic regression model identified **39 of 48 airports with scheduled service** in the test set. It also flagged 39 airports without service. That gives us **81.25% recall** and **50% precision**.
