@@ -76,17 +76,15 @@ The sample covers selected directory pages. Its service rate may differ from the
 
 ## Repository structure
 
-- [Airport_Service_Prediction.ipynb](Airport_Service_Prediction.ipynb) — full analysis with saved outputs
-- [data/](data/) — datasets at each stage
-  - [airport_links.csv](data/airport_links.csv) — 8,350 directory links
-  - [airports_raw.csv](data/airports_raw.csv) — 6,496 scraped records
-  - [airports_cleaned.csv](data/airports_cleaned.csv) — 5,500 observations ready for training
-- [images/](images/) — 24 charts and a [figure index](images/README.md)
-- [models/](models/) — trained model
-  - [airport_service_model.joblib](models/airport_service_model.joblib) — fitted preprocessing and logistic regression pipeline
-- [requirements.txt](requirements.txt) — Python dependencies
-- [README.md](README.md) — project overview and instructions
-- [.gitignore](.gitignore) — files excluded from version control
+```text
+├── Airport_Service_Prediction.ipynb   # Web scraping → cleaning → EDA → modeling → evaluation
+├── data/                              # Airport links, 6,496 raw records and 5,500 cleaned records
+├── images/                            # 24 charts and a figure index
+├── models/                            # Trained logistic regression pipeline (.joblib)
+├── requirements.txt                   # Python dependencies
+├── .gitignore                         # Files and folders excluded from version control
+└── README.md                          # Project overview, results and instructions
+```
 
 ## Run the project
 
