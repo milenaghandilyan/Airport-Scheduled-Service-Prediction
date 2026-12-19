@@ -88,13 +88,30 @@ The sample covers selected directory pages. Its service rate may differ from the
 
 ## How to run
 
-**Use the saved model locally** to make predictions without scraping or retraining. Download or clone the repository, then run this command from its root folder.
+**Use the saved model locally** to make predictions without scraping or retraining. You can skip these local setup steps if you only want to [retrain in Colab](#retrain-in-colab).
+
+### 1. Get the code
+
+Open a terminal and run both commands to download the project and enter its folder.
+
+```bash
+git clone https://github.com/milenaghandilyan/Airport-Scheduled-Service-Prediction.git
+cd Airport-Scheduled-Service-Prediction
+```
+
+**Without Git**, select **Code → Download ZIP** on GitHub. Extract the ZIP and open the folder containing `requirements.txt`, `data/` and `models/`. On Windows, right-click an empty area inside that folder and choose **Open in Terminal**.
+
+### 2. Install the dependencies
+
+Run this command in the same terminal.
 
 ```bash
 python -m pip install -r requirements.txt scikit-learn==1.6.1
 ```
 
-Run this Python example from the same folder. Only load Joblib files you trust.
+### 3. Make predictions
+
+Type `python` in the same terminal and press Enter. When you see `>>>`, paste the example below and press Enter. Only load Joblib files you trust.
 
 ```python
 import joblib
@@ -107,6 +124,8 @@ print(model.predict(airports[features]))
 ```
 
 Each prediction is `1` for scheduled service or `0` for no scheduled service.
+
+### Retrain in Colab
 
 **To retrain in [Google Colab](https://colab.research.google.com/github/milenaghandilyan/Airport-Scheduled-Service-Prediction/blob/main/Airport_Service_Prediction.ipynb)**, start with Part II using one of the options below. **Run all** starts the scraper in Part I.
 
