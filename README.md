@@ -1,43 +1,100 @@
-# Predicting scheduled airline service availability
+# Predicting Scheduled Airline Service Availability
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/milenaghandilyan/Airport-Scheduled-Service-Prediction/blob/main/Airport_Service_Prediction.ipynb)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.6.1-F7931E)
+![Task](https://img.shields.io/badge/Binary_classification-006D77)
 
 **Milena Ghandilyan and Arpi Dodoyan** · Algorithms and Programming Systems
 
-Can we identify airports with scheduled airline service using only location and facility information? Our logistic regression model identified **39 of 48** airports with service in the test set. It also flagged 39 airports without service, so half of its positive predictions were correct.
+Can we tell whether an airport has scheduled airline service from its location, elevation and facility type? We trained four classifiers on data collected from OurAirports and compared them with a baseline that always predicts no service.
 
-[Explore the notebook, plots and saved results](Airport_Service_Prediction.ipynb)
+> Our logistic regression model identified **39 of 48 airports with scheduled service** in the test set. It also flagged 39 airports without service. That gives us **81.25% recall** and **50% precision**.
 
-## Data and approach
+[Notebook](Airport_Service_Prediction.ipynb) · [Data collection](#data-collection) · [Model selection](#model-selection) · [Test results](#test-results) · [All 24 charts](images/) · [Run the project](#run-the-project)
 
-We scraped 6,496 records from [OurAirports](https://ourairports.com/) and retained 5,500 unique observations with valid labels. We used latitude, longitude, elevation in feet, country and facility type to predict `airline_service` (1 for scheduled service, 0 otherwise).
+![Geographical distribution of sampled airports by scheduled service](images/airport-map.png)
 
-We compared logistic regression, K-nearest neighbors, a decision tree and a random forest against a dummy classifier. We used stratified cross-validation and grid search to tune the models, then selected class-weighted logistic regression (C = 0.1).
+## Data collection
 
-## Held-out test results
+We used Python Requests and BeautifulSoup to scrape two kinds of HTML pages on the same website.
 
-| Actual status | Predicted service | Predicted no service |
-|---|---:|---:|
-| Service | 39 | 9 |
-| No service | 39 | 738 |
+1. [OurAirports directory, first page](https://ourairports.com/airports.html?start=0) — We extracted airport names and links from the page headings. Changing the `start` parameter let us collect links from different parts of the directory.
+2. [London Heathrow Airport (EGLL)](https://ourairports.com/airports/EGLL/) — This is one of the airport pages in our dataset. We read the table on each airport page to collect fields such as coordinates, elevation, facility type and airline service status.
 
-Accuracy was 94.18%. Predicting no service for every airport would also score 94.18% because 777 of 825 airports had no service. That baseline would miss every airport with service. This is why we also report precision (50%), recall (81.25%), F1 (0.619), ROC-AUC (0.9129) and average precision (0.730).
+The scraper collected **8,350 links** and saved **6,496 raw records**. After removing duplicates and retaining records with valid service labels, we had **5,500 observations** for modeling.
+
+| Role | Variables |
+|---|---|
+| Numerical inputs | Latitude, longitude, elevation in feet |
+| Categorical inputs | Country and facility type |
+| Target | `airline_service` equals 1 for scheduled service and 0 for no scheduled service |
+
+## What stands out in the data?
+
+Only **325 of 5,500 facilities (5.91%)** had scheduled service. The proportion varied sharply by facility type. All 115 large airports in our sample had service, compared with 142 of 326 medium airports and 51 of 3,024 small airports.
+
+![Scheduled service availability by facility type](images/service-by-facility.png)
+
+## Model selection
+
+We used a stratified split to keep the proportion of airports with service similar across training (3,850), validation (825) and test (825) sets. The preprocessing pipeline handled missing values, scaled numerical features and one-hot encoded categorical features. We used five-fold stratified cross-validation and grid search to tune the classifiers.
+
+### Validation results
+
+| Model | Accuracy | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|
+| **Logistic regression** | 94.67% | 53.85% | **71.43%** | **0.614** |
+| Random forest | **95.88%** | **74.19%** | 46.94% | 0.575 |
+| Decision tree | 94.67% | 56.10% | 46.94% | 0.511 |
+| K-nearest neighbors | 94.67% | 57.14% | 40.82% | 0.476 |
+| Majority baseline | 94.06% | 0.00% | 0.00% | 0.000 |
+
+Random forest made fewer false alarms. We chose **logistic regression** with balanced class weights and `C = 0.1` because it found more airports with service and achieved the highest validation F1 score.
+
+## Test results
+
+| Accuracy | Precision | Recall | F1 | ROC-AUC | Average precision |
+|---:|---:|---:|---:|---:|---:|
+| 94.18% | 50.00% | 81.25% | 0.619 | 0.9129 | 0.730 |
+
+| Test predictions | ROC curve |
+|:---:|:---:|
+| ![39 true positives, 39 false positives, 9 false negatives and 738 true negatives](images/test-confusion-matrix.png) | ![Logistic regression test ROC curve](images/test-roc.png) |
+
+**Why accuracy alone is misleading.** Predicting no service for every airport would also give 94.18% accuracy because 777 of the 825 test airports had no service. The baseline would miss all 48 airports with service. Our model missed nine.
+
+## Which feature mattered most?
+
+Facility type had the highest permutation importance. Shuffling it reduced validation F1 much more than shuffling any other input. This measures how much the fitted model relies on that feature.
+
+![Permutation importance of the five model inputs](images/permutation-importance.png)
+
+## Limitations and next steps
+
+The sample covers selected directory pages. Its service rate may differ from the worldwide rate. The test set contains only 48 positive cases, so a few errors can noticeably change recall. A useful next experiment would be to choose a probability threshold on the validation set that reduces false alarms while retaining high recall, then evaluate it on a fresh sample.
 
 ## Project files
 
 | File | Contents |
 |---|---|
+| [Project notebook](Airport_Service_Prediction.ipynb) | Scraping, cleaning, exploration, training and evaluation |
+| [Visualization gallery](images/) | 24 figures exported from the notebook |
 | [Airport links](data/airport_links.csv) | 8,350 links collected for scraping |
 | [Raw records](data/airports_raw.csv) | 6,496 airport records |
 | [Cleaned data](data/airports_cleaned.csv) | 5,500 observations used for modeling |
 | [Saved pipeline](models/airport_service_model.joblib) | Fitted preprocessing and logistic regression model |
 | [Python dependencies](requirements.txt) | Packages used by the notebook |
 
-## Run the notebook in Google Colab
+## Run the project
+
+### Train in Google Colab
 
 Upload the notebook to [Colab](https://colab.research.google.com/). To train on the same data without scraping, copy `data/airports_cleaned.csv` to `MyDrive/Airport_ML_Project/` in Google Drive and run Part II from its Drive setup cells onward. Back up any saved model in that folder before retraining.
 
 To collect fresh data, run Part I with a fresh Drive folder. The initial sample cells can overwrite earlier CSVs. Live records and random sampling can change the results.
 
-## Predict with the saved model
+### Predict with the saved model
 
 From the repository root, install the dependencies in a fresh Python environment with `python -m pip install -r requirements.txt scikit-learn==1.6.1`. The saved pipeline uses scikit-learn 1.6.1. Only load Joblib files from a trusted source.
 
